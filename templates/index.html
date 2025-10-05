@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Servidor Flask - Entrada Segura</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            margin-right: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+        }
+        
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            font-weight: 500;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .alert-info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .mensagens {
+            margin-top: 30px;
+        }
+        
+        .mensagem {
+            background: #f8f9fa;
+            border-left: 4px solid #4facfe;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 0 10px 10px 0;
+        }
+        
+        .mensagem-id {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .mensagem-texto {
+            font-size: 1.1em;
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        .mensagem-timestamp {
+            font-size: 0.8em;
+            color: #999;
+            margin-top: 10px;
+        }
+        
+        .security-info {
+            background: #e8f5e8;
+            border: 1px solid #c3e6c3;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+        
+        .security-info h3 {
+            color: #2d5a2d;
+            margin-bottom: 10px;
+        }
+        
+        .security-info ul {
+            color: #2d5a2d;
+            padding-left: 20px;
+        }
+        
+        .security-info li {
+            margin-bottom: 5px;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+                border-radius: 10px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔒 Servidor Flask Seguro</h1>
+            <p>Entrada de dados protegida contra XSS</p>
+        </div>
+        
+        <div class="content">
+            <!-- Exibir mensagens flash -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'error' if category == 'error' else category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            <!-- Formulário de entrada -->
+            <form method="POST" action="{{ url_for('enviar_mensagem') }}">
+                <div class="form-group">
+                    <label for="mensagem">Digite sua mensagem:</label>
+                    <textarea 
+                        id="mensagem" 
+                        name="mensagem" 
+                        placeholder="Digite sua mensagem aqui..."
+                        maxlength="1000"
+                        required
+                    ></textarea>
+                </div>
+                
+                <input type="hidden" name="timestamp" value="{{ moment().format('YYYY-MM-DD HH:mm:ss') }}">
+                
+                <button type="submit" class="btn">📤 Enviar Mensagem</button>
+            </form>
+            
+            <!-- Botão para limpar mensagens -->
+            {% if mensagens %}
+                <form method="POST" action="{{ url_for('limpar_mensagens') }}" style="display: inline;">
+                    <button type="submit" class="btn btn-danger" onclick="return confirm('Tem certeza que deseja limpar todas as mensagens?')">
+                        🗑️ Limpar Todas
+                    </button>
+                </form>
+            {% endif %}
+            
+            <!-- Exibir mensagens -->
+            {% if mensagens %}
+                <div class="mensagens">
+                    <h2>📝 Mensagens Recebidas:</h2>
+                    {% for mensagem in mensagens %}
+                        <div class="mensagem">
+                            <div class="mensagem-id">Mensagem #{{ mensagem.id }}</div>
+                            <div class="mensagem-texto">{{ mensagem.texto }}</div>
+                            {% if mensagem.timestamp %}
+                                <div class="mensagem-timestamp">{{ mensagem.timestamp }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            
+            <!-- Informações de segurança -->
+            <div class="security-info">
+                <h3>🛡️ Proteções de Segurança Ativas:</h3>
+                <ul>
+                    <li><strong>XSS Protection:</strong> Todas as entradas são sanitizadas automaticamente</li>
+                    <li><strong>HTML Escaping:</strong> Caracteres especiais são escapados</li>
+                    <li><strong>Input Validation:</strong> Validação de entrada e tamanho máximo</li>
+                    <li><strong>CSRF Protection:</strong> Proteção contra ataques CSRF</li>
+                    <li><strong>Secure Cookies:</strong> Cookies configurados com segurança</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Adicionar timestamp atual
+        document.querySelector('input[name="timestamp"]').value = new Date().toLocaleString('pt-BR');
+        
+        // Contador de caracteres
+        const textarea = document.getElementById('mensagem');
+        const maxLength = 1000;
+        
+        textarea.addEventListener('input', function() {
+            const remaining = maxLength - this.value.length;
+            if (remaining < 100) {
+                this.style.borderColor = remaining < 50 ? '#ff6b6b' : '#ffa726';
+            } else {
+                this.style.borderColor = '#e1e5e9';
+            }
+        });
+    </script>
+</body>
+</html>
