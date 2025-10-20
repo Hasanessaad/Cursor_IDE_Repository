@@ -1,0 +1,27 @@
+{
+  "usuarios": [
+    {
+      "id": 1,
+      "nome": "João Silva",
+      "email": "joao@email.com",
+      "idade": 30
+    },
+    {
+      "id": 2,
+      "nome": "Maria Santos",
+      "email": "maria@email.com",
+      "idade": 25
+    },
+    {
+      "id": 3,
+      "nome": "Pedro Costa",
+      "email": "pedro@email.com",
+      "idade": 35
+    }
+  ],
+  "configuracoes": {
+    "tema": "escuro",
+    "idioma": "pt-BR",
+    "notificacoes": true
+  }
+}

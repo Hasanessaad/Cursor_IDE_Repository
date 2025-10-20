@@ -1,0 +1,3 @@
+Este é um arquivo de exemplo.
+Contém múltiplas linhas.
+Demonstra a funcionalidade de escrita e leitura.

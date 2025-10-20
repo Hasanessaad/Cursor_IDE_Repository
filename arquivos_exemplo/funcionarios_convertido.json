@@ -1,0 +1,30 @@
+{
+  "funcionarios": [
+    {
+      "nome": "João Silva",
+      "idade": "30",
+      "cidade": "São Paulo",
+      "salario": "5000"
+    },
+    {
+      "nome": "Maria Santos",
+      "idade": "25",
+      "cidade": "Rio de Janeiro",
+      "salario": "4500"
+    },
+    {
+      "nome": "Pedro Costa",
+      "idade": "35",
+      "cidade": "Belo Horizonte",
+      "salario": "6000"
+    },
+    {
+      "nome": "Ana Oliveira",
+      "idade": "28",
+      "cidade": "Porto Alegre",
+      "salario": "5200"
+    }
+  ],
+  "total": 4,
+  "salario_medio": 5175.0
+}
